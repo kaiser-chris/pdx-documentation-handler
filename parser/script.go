@@ -52,6 +52,7 @@ const (
 	onActionSeparator          = "--------------------"
 	onActionFromCode           = "From Code: "
 	onActionExpectedScope      = "Expected Scope: "
+	onActionAdditionalScopes   = "Additional Scopes: "
 	modifierMask               = "  Mask: "
 	modifierName               = "  Name: "
 	modifierDescription        = "  Description: "
@@ -151,9 +152,10 @@ func (s Scope) ElementName() string {
 }
 
 type OnAction struct {
-	Name     string `json:"name"`
-	FromCode bool   `json:"from-code"`
-	Scope    string `json:"scope"`
+	Name             string   `json:"name"`
+	FromCode         bool     `json:"from-code"`
+	Scope            string   `json:"scope"`
+	AdditionalScopes []string `json:"additional-scopes"`
 }
 
 func (o OnAction) ElementName() string {
@@ -644,6 +646,10 @@ func ParseOnActionDocumentation(file string) (*ElementDocumentation[OnAction], e
 			element.Scope = cleanLine
 			continue
 		}
+		if strings.HasPrefix(line, onActionAdditionalScopes) {
+			element.AdditionalScopes = strings.Split(cleanLine, listSeparator)
+			continue
+		}
 	}
 
 	return documentation, nil
@@ -741,6 +747,7 @@ func isScopeName(line string) bool {
 func isOnActionName(line string) bool {
 	return !strings.HasPrefix(line, onActionFromCode) &&
 		!strings.HasPrefix(line, onActionExpectedScope) &&
+		!strings.HasPrefix(line, onActionAdditionalScopes) &&
 		!strings.HasPrefix(line, onActionSeparator) &&
 		!(strings.TrimSpace(line) == terminator) &&
 		!(line == "On Action Documentation:")

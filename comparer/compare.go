@@ -37,7 +37,7 @@ func CompareScriptDocumentation(old *parser.ScriptDocumentation, new *parser.Scr
 	result.EventTargetResult = compareBasic(old.EventTargetDocumentation.Elements, new.EventTargetDocumentation.Elements)
 	result.IteratorResult = compareBasic(old.IteratorDocumentation.Elements, new.IteratorDocumentation.Elements)
 	result.ScopeResult = compareBasic(old.ScopeDocumentation.Elements, new.ScopeDocumentation.Elements)
-	result.OnActionResult = compareBasic(old.OnActionDocumentation.Elements, new.OnActionDocumentation.Elements)
+	result.OnActionResult = compareOnActions(old.OnActionDocumentation.Elements, new.OnActionDocumentation.Elements)
 	result.ModifierResult = compareBasic(old.ModifierDocumentation.Elements, new.ModifierDocumentation.Elements)
 
 	return result
@@ -142,6 +142,46 @@ func compareTriggers(old []*parser.Trigger, new []*parser.Trigger) *ElementResul
 		_, found := findElement(trigger, new)
 		if !found {
 			result.Removed = append(result.Removed, trigger)
+			continue
+		}
+	}
+
+	return result
+}
+
+func compareOnActions(old []*parser.OnAction, new []*parser.OnAction) *ElementResult[*parser.OnAction] {
+	result := &ElementResult[*parser.OnAction]{
+		Added:    make([]*parser.OnAction, 0),
+		Changed:  make([]*parser.OnAction, 0),
+		Removed:  make([]*parser.OnAction, 0),
+		Existing: make([]*parser.OnAction, 0),
+	}
+
+	for _, onAction := range new {
+		compare, found := findElement(onAction, old)
+		if !found {
+			result.Added = append(result.Added, onAction)
+			continue
+		}
+		if onAction.Scope != compare.Scope {
+			result.Changed = append(result.Changed, onAction)
+			continue
+		}
+		if onAction.FromCode != compare.FromCode {
+			result.Changed = append(result.Changed, onAction)
+			continue
+		}
+		if slices.Compare(onAction.AdditionalScopes, onAction.AdditionalScopes) != 0 {
+			result.Changed = append(result.Changed, onAction)
+			continue
+		}
+		result.Existing = append(result.Existing, onAction)
+	}
+
+	for _, onAction := range old {
+		_, found := findElement(onAction, new)
+		if !found {
+			result.Removed = append(result.Removed, onAction)
 			continue
 		}
 	}

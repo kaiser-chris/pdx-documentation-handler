@@ -29,6 +29,7 @@ func cleanLine(line string) string {
 	output = strings.TrimPrefix(output, scopeSupportVariables)
 	output = strings.TrimPrefix(output, onActionFromCode)
 	output = strings.TrimPrefix(output, onActionExpectedScope)
+	output = strings.TrimPrefix(output, onActionAdditionalScopes)
 	output = strings.TrimPrefix(output, onActionSeparator)
 	output = strings.TrimPrefix(output, modifierMask)
 	output = strings.TrimPrefix(output, modifierName)

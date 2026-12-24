@@ -226,7 +226,7 @@ func printScopes(compare *ElementResult[*parser.Scope]) string {
 func printOnActions(compare *ElementResult[*parser.OnAction]) string {
 	var builder = strings.Builder{}
 
-	builder.WriteString(printTableHeader("Type", "On Action", "Scope"))
+	builder.WriteString(printTableHeader("Type", "On Action", "Scope", "Additional Scopes"))
 	builder.WriteString("\n")
 	for _, element := range compare.Added {
 		if !element.FromCode {
@@ -236,6 +236,7 @@ func printOnActions(compare *ElementResult[*parser.OnAction]) string {
 			"Added",
 			printInlineCode(element.Name),
 			printInlineCode(element.Scope),
+			printInlineCodes(element.AdditionalScopes),
 		))
 		builder.WriteString("\n")
 	}
@@ -247,6 +248,7 @@ func printOnActions(compare *ElementResult[*parser.OnAction]) string {
 			"Removed",
 			printInlineCode(element.Name),
 			printInlineCode(element.Scope),
+			printInlineCodes(element.AdditionalScopes),
 		))
 		builder.WriteString("\n")
 	}
@@ -327,6 +329,20 @@ func printFirstLine(block string) string {
 
 func printInlineCode(code string) string {
 	return "`" + code + "`"
+}
+
+func printInlineCodes(codes []string) string {
+	if len(codes) == 0 {
+		return " - "
+	}
+	var builder = strings.Builder{}
+	for index, code := range codes {
+		builder.WriteString("`" + code + "`")
+		if index < len(codes)-1 {
+			builder.WriteString("<br>")
+		}
+	}
+	return builder.String()
 }
 
 func printTriggerTraits(element *parser.Trigger) string {
